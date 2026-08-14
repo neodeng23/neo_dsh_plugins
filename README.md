@@ -1,0 +1,72 @@
+# neo-dsh-plugins
+
+社区 DSH（DeepSeek Harness）插件 monorepo。每个插件是一个独立的 npm 包，位于
+`packages/` 下，构建产物可装入任意 dsh profile（如 web GUI 所在的 profile）。
+
+## 结构
+
+```
+packages/tool-hello/        示例工具插件（@neo-dsh/tool-hello）
+  src/index.ts              Cordis 插件本体（name / inject / Config / apply）
+  lib/                      构建产物（pnpm build 生成，不入库）
+docs/plugin-development.md  新插件开发与接入指南
+scripts/smoke-plugin.mjs    插件导出形状冒烟测试
+```
+
+## 环境
+
+- Node >= 20，TypeScript（NodeNext ESM）
+- 包管理：pnpm workspace。本机若没有全局 pnpm，可用 `npx --yes pnpm@10 ...`
+  （并设置 `npm_config_cache` 指向工作区内目录以避免沙箱拦截）。
+
+## 快速开始
+
+```sh
+# 安装依赖（store/cache 放工作区内，避免写权限问题）
+$env:npm_config_cache = "D:\selfs\neo_dsh_plugins\.npm-cache"
+$env:npm_config_store_dir = "D:\selfs\neo_dsh_plugins\.pnpm-store"
+npx --yes pnpm@10 install
+
+# 构建全部插件
+npx --yes pnpm@10 build
+# 或单个
+npx --yes pnpm@10 --filter @neo-dsh/tool-hello build
+
+# 冒烟测试某个插件（校验 loader 形状）
+node scripts/smoke-plugin.mjs packages/tool-hello
+```
+
+## 把插件装入一个 dsh profile
+
+以运行中的 web GUI（`C:\Users\86349\.dsh\profiles\web`）为例：
+
+1. 把插件包软链进 profile 的 node_modules：
+
+   ```powershell
+   New-Item -ItemType Directory -Path "$env:USERPROFILE\.dsh\profiles\web\node_modules\@neo-dsh" -Force
+   New-Item -ItemType Junction -Path "$env:USERPROFILE\.dsh\profiles\web\node_modules\@neo-dsh\tool-hello" `
+     -Target "D:\selfs\neo_dsh_plugins\packages\tool-hello"
+   ```
+
+   （插件自身的依赖在其 package-local node_modules 内自包含解析，无需在 profile 里装依赖。）
+
+2. 在 profile 的 `cordis.patch.yml` 加一行 loader 条目：
+
+   ```yaml
+   - insert:
+       - id: tool-hello
+         name: '@neo-dsh/tool-hello'
+         config:
+           greeting: Hello
+   ```
+
+3. 验证组合配置树包含该行：
+
+   ```sh
+   dsh --profile web --dump-config | Select-String "tool-hello"
+   ```
+
+4. GUI 通过 HMR 热载入；若未生效，重启 web profile。新会话中模型即可使用
+   `neo_hello` 工具。
+
+更多细节见 [`docs/plugin-development.md`](docs/plugin-development.md)。
