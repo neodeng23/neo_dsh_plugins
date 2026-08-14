@@ -9,8 +9,10 @@
 packages/tool-hello/        示例工具插件（@neo-dsh/tool-hello）
   src/index.ts              Cordis 插件本体（name / inject / Config / apply）
   lib/                      构建产物（pnpm build 生成，不入库）
+  scripts/runtime-test.mjs  独立运行期测试（真实 dsh-tools 注册表）
 docs/plugin-development.md  新插件开发与接入指南
 scripts/smoke-plugin.mjs    插件导出形状冒烟测试
+scripts/verify-gui-plugin.mjs  查询运行中 GUI 的 Loader 清单验证插件已生效
 ```
 
 ## 环境
@@ -66,7 +68,13 @@ node scripts/smoke-plugin.mjs packages/tool-hello
    dsh --profile web --dump-config | Select-String "tool-hello"
    ```
 
-4. GUI 通过 HMR 热载入；若未生效，重启 web profile。新会话中模型即可使用
+4. 验证运行中 GUI 已加载（直接查 Loader 清单，`fiberPhase: active` 即生效）：
+
+   ```sh
+   node scripts/verify-gui-plugin.mjs
+   ```
+
+5. GUI 通过 HMR 热载入；若未生效，重启 web profile。新会话中模型即可使用
    `neo_hello` 工具。
 
 更多细节见 [`docs/plugin-development.md`](docs/plugin-development.md)。

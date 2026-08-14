@@ -137,8 +137,25 @@ client UI 插件 `dsh-client-ui-*` 等）。
    node scripts/verify-profile-load.mjs   # cwd 设为 profile 目录
    ```
 
-4. **GUI 生效**：profile 装了 HMR（`cordis-plugin-hmr`，root `.`），改 `cordis.patch.yml`
+4. **GUI 实时生效验证**（最权威）：直接查运行中 GUI 的 Loader 清单
+   （typert `pluginInventory/list` RPC），确认插件 `enabled: true` 且
+   `fiberPhase: "active"`：
+
+   ```sh
+   node scripts/verify-gui-plugin.mjs          # 默认查 @neo-dsh/tool-hello
+   node scripts/verify-gui-plugin.mjs "my-tool" # 或按关键字查
+   # 输出 GUI-LOADED 即已生效
+   ```
+
+5. **独立运行期测试**（不依赖 GUI，用真实 `dsh-tools` 注册表跑 `apply` + 执行工具）：
+
+   ```sh
+   npx --yes pnpm@10 --filter @neo-dsh/tool-hello test
+   ```
+
+6. **GUI 生效**：profile 装了 HMR（`cordis-plugin-hmr`，root `.`），改 `cordis.patch.yml`
    会触发热载入。若未热载入，重启 web profile；新会话中模型即可看到新工具。
+   可用 `verify-gui-plugin.mjs` 确认加载状态。
 
 ## 5. 常见问题
 
