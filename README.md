@@ -11,8 +11,10 @@ packages/tool-hello/        示例工具插件（@neo-dsh/tool-hello）
   lib/                      构建产物（pnpm build 生成，不入库）
   scripts/runtime-test.mjs  独立运行期测试（真实 dsh-tools 注册表）
 docs/plugin-development.md  新插件开发与接入指南
+scripts/new-plugin.mjs      脚手架：一条命令生成新工具插件包
 scripts/smoke-plugin.mjs    插件导出形状冒烟测试
 scripts/verify-gui-plugin.mjs  查询运行中 GUI 的 Loader 清单验证插件已生效
+.github/workflows/ci.yml    GitHub Actions：install/typecheck/build/test/smoke
 ```
 
 ## 环境
@@ -37,6 +39,24 @@ npx --yes pnpm@10 --filter @neo-dsh/tool-hello build
 # 冒烟测试某个插件（校验 loader 形状）
 node scripts/smoke-plugin.mjs packages/tool-hello
 ```
+
+## 新建一个工具插件（脚手架）
+
+```sh
+node scripts/new-plugin.mjs my-tool --tool my_tool
+pnpm install
+pnpm --filter @neo-dsh/my-tool build
+pnpm --filter @neo-dsh/my-tool test
+```
+
+脚手架会从模板生成 `packages/<slug>/`（包、配置、工具、测试、README），然后按
+`docs/plugin-development.md` 接入 profile 即可。
+
+## CI
+
+仓库已配置 GitHub Actions（`.github/workflows/ci.yml`）：push/PR 自动跑
+`pnpm install --frozen-lockfile` → typecheck → build → test → smoke。
+`verify:gui` 需要运行中的 GUI，不进 CI，本地手动执行。
 
 ## 把插件装入一个 dsh profile
 
